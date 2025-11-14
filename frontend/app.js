@@ -1,4 +1,4 @@
-const API = "http://localhost:8000/api";
+const API = "https://expense-tracker-v4tn.onrender.com/api";
 
 let token = null;
 let currentUserEmail = null;
