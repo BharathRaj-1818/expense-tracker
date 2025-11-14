@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>💰 Expense Tracker</h1>
+    
+    <!-- Edit Expense Modal -->
+    <div id="editModal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <span class="close" onclick="closeEditModal()">&times;</span>
+        <h3>Edit Expense</h3>
+        <input id="edit-amount" type="number" step="0.01" placeholder="Amount" required>
+        <input id="edit-category" type="text" placeholder="Category" required>
+        <input id="edit-date" type="date" required>
+        <input id="edit-desc" type="text" placeholder="Description (optional)">
+        <div class="button-group">
+          <button onclick="closeEditModal()" class="btn btn-secondary">Cancel</button>
+          <button onclick="saveEdit()" class="btn btn-primary">Save Changes</button>
+        </div>
+        <p id="edit-message" class="message"></p>
+      </div>
+    </div>
+    
+    <div id="auth" class="auth-section">
+      <h2>Login or Register</h2>
+      <input id="email" type="email" placeholder="Email" required>
+      <input id="password" type="password" placeholder="Password" required>
+      <div class="button-group">
+        <button id="register" class="btn btn-secondary">Register</button>
+        <button id="login" class="btn btn-primary">Login</button>
+      </div>
+      <p id="auth-message" class="message"></p>
+    </div>
+
+    <div id="app" style="display:none;">
+      <div class="user-info">
+        <span id="user-email"></span>
+        <button id="logout" class="btn btn-logout">Logout</button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('expenses')">Expenses</button>
+        <button class="tab-btn" onclick="showTab('analytics')">Analytics</button>
+        <button class="tab-btn" onclick="showTab('budgets')">Budgets</button>
+        <button class="tab-btn" onclick="showTab('recurring')">Recurring</button>
+      </div>
+
+      <!-- Expenses Tab -->
+      <div id="tab-expenses" class="tab-content active">
+        <div class="expense-form">
+          <h3>Add New Expense</h3>
+          <input id="amount" type="number" step="0.01" placeholder="Amount" required>
+          <input id="category" type="text" placeholder="Category (e.g., Food, Transport)" required>
+          <input id="date" type="date" required>
+          <input id="desc" type="text" placeholder="Description (optional)">
+          <button id="add" class="btn btn-primary">Add Expense</button>
+          <p id="expense-message" class="message"></p>
+        </div>
+
+        <div class="export-section">
+          <h3>Export Reports</h3>
+          <div class="button-group">
+            <button onclick="exportCSV()" class="btn btn-secondary">📊 Export CSV</button>
+            <button onclick="exportPDF()" class="btn btn-secondary">📄 Export PDF</button>
+          </div>
+        </div>
+
+        <div class="expenses-section">
+          <h3>Your Expenses</h3>
+          <div id="loading" style="display:none;">Loading...</div>
+          <ul id="list" class="expense-list"></ul>
+        </div>
+      </div>
+
+      <!-- Analytics Tab -->
+      <div id="tab-analytics" class="tab-content">
+        <div class="analytics-controls">
+          <h3>Analytics Dashboard</h3>
+          <div class="date-filter">
+            <input type="date" id="analytics-start" placeholder="Start Date">
+            <input type="date" id="analytics-end" placeholder="End Date">
+            <button onclick="loadAnalytics()" class="btn btn-primary">Load Analytics</button>
+          </div>
+        </div>
+        <div id="analytics-content">
+          <div class="analytics-summary">
+            <div class="stat-card">
+              <h4>Total Expenses</h4>
+              <p id="total-expenses" class="stat-value">₹0</p>
+            </div>
+            <div class="stat-card">
+              <h4>Average Expense</h4>
+              <p id="avg-expense" class="stat-value">₹0</p>
+            </div>
+            <div class="stat-card">
+              <h4>Number of Expenses</h4>
+              <p id="count-expenses" class="stat-value">0</p>
+            </div>
+          </div>
+          <div class="analytics-charts">
+            <div class="chart-section">
+              <h4>By Category</h4>
+              <div id="category-breakdown" class="category-list"></div>
+            </div>
+            <div class="chart-section">
+              <h4>Monthly Trend</h4>
+              <div id="monthly-trend" class="trend-chart"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Budgets Tab -->
+      <div id="tab-budgets" class="tab-content">
+        <div class="budget-form">
+          <h3>Set Budget</h3>
+          <input id="budget-category" type="text" placeholder="Category" required>
+          <input id="budget-amount" type="number" step="0.01" placeholder="Budget Amount" required>
+          <select id="budget-period">
+            <option value="monthly">Monthly</option>
+            <option value="weekly">Weekly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+          <button onclick="createBudget()" class="btn btn-primary">Set Budget</button>
+          <p id="budget-message" class="message"></p>
+        </div>
+        <div class="budgets-section">
+          <h3>Your Budgets</h3>
+          <div id="budget-list" class="budget-list"></div>
+        </div>
+      </div>
+
+      <!-- Recurring Tab -->
+      <div id="tab-recurring" class="tab-content">
+        <div class="recurring-form">
+          <h3>Add Recurring Expense</h3>
+          <input id="recurring-amount" type="number" step="0.01" placeholder="Amount" required>
+          <input id="recurring-category" type="text" placeholder="Category" required>
+          <input id="recurring-desc" type="text" placeholder="Description" required>
+          <select id="recurring-frequency">
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+          <input id="recurring-start" type="date" required>
+          <input id="recurring-end" type="date" placeholder="End Date (optional)">
+          <button onclick="createRecurring()" class="btn btn-primary">Add Recurring</button>
+          <p id="recurring-message" class="message"></p>
+        </div>
+        <div class="recurring-section">
+          <h3>Your Recurring Expenses</h3>
+          <div id="recurring-list" class="recurring-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
